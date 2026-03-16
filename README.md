@@ -46,6 +46,18 @@ docker compose up -d
 
 访问 http://localhost:3000
 
+### 4. Zeabur 部署（推荐）
+
+1. 打开 [Zeabur](https://zeabur.com)，用 GitHub 登录。
+2. 新建项目 → **从 GitHub 导入** → 选择仓库 `jackalfs2020/claude-Ocr-`。
+3. Zeabur 会自动识别为 Python 项目（或 Dockerfile），创建服务并部署。
+4. 在服务 **环境变量** 中添加：
+   - `GLM_API_KEY` = 你的智谱 API Key
+   - 可选：`GLM_API_BASE`、`GLM_MODEL`
+5. 部署完成后，在 Zeabur 控制台为服务开启 **公网访问**，获得访问地址。
+
+> 说明：Zeabur 会注入 `PORT`，应用已适配；上传文件与 SQLite 数据在无持久化卷时为临时存储，重启会清空，可在 Zeabur 中为该服务配置持久化存储（若平台支持）。
+
 ## 配置说明
 
 `.env` 示例：
