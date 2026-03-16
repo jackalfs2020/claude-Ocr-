@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Folio-OCR</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="topbar-brand">Folio-OCR</span>
+    <span class="topbar-filename" id="topFilename">No document</span>
+    <button type="button" class="topbar-delete-btn" id="deleteDocBtn" style="display:none" title="Delete document">&times;</button>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Checking...</span>
+    </div>
+    <button type="button" class="topbar-btn" id="loadModelBtn">检查 API 连接</button>
+    <button type="button" class="topbar-btn primary" id="newFileBtn">Upload</button>
+    <div class="layout-toggle" id="layoutToggleWrap" style="display:none">
+      <span>Layout</span>
+      <div class="layout-switch on" id="layoutSwitch"></div>
+    </div>
+    <button type="button" class="topbar-btn" id="ocrAllBtn" style="display:none">OCR All Pages</button>
+    <div class="export-wrap" id="exportWrap" style="display:none">
+      <button type="button" class="topbar-btn" id="exportBtn">Export</button>
+      <div class="export-menu" id="exportMenu">
+        <div class="export-item" data-fmt="md">.md &nbsp; Markdown</div>
+        <div class="export-item" data-fmt="txt">.txt &nbsp; Plain Text</div>
+        <div class="export-item" data-fmt="docx">.docx &nbsp; Word</div>
+      </div>
+    </div>
+    <button type="button" class="topbar-btn" id="copyAllBtn" style="display:none">Copy All</button>
+    <div class="ocr-progress" id="ocrProgress" style="display:none">
+      <div class="ocr-progress-bar" id="ocrProgressBar" style="width:0%"></div>
+    </div>
+    <div class="search-wrap" id="searchWrap" style="display:none">
+      <button type="button" class="search-toggle" id="searchToggle" title="Search (Ctrl+F)">&#128269;</button>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search..." />
+      <span class="search-info" id="searchInfo"></span>
+      <button type="button" class="search-nav-btn" id="searchPrev">&uarr;</button>
+      <button type="button" class="search-nav-btn" id="searchNext">&darr;</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="panel-left hidden" id="panelLeft">
+      <div class="panel-header doc-list-header" id="docListHeader">
+        <span>Documents</span>
+        <span class="panel-header-spacer"></span>
+        <span class="doc-list-count" id="docListCount"></span>
+        <button type="button" class="doc-list-toggle" id="docListToggle">&#9660;</button>
+      </div>
+      <div class="doc-list-section" id="docListSection">
+        <div class="doc-list" id="docList"></div>
+      </div>
+      <div class="panel-divider"></div>
+      <div class="panel-header">Pages</div>
+      <div class="page-list-section">
+        <div class="page-list" id="pageList"></div>
+      </div>
+    </aside>
+
+    <section class="panel-center" id="panelCenter">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" multiple accept=".png,.jpg,.jpeg,.gif,.bmp,.pdf" />
+        <p>Click or drag files here</p>
+        <small>Supports: PNG, JPG, GIF, BMP, PDF</small>
+      </div>
+      <div class="preview-container" id="previewContainer">
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImage" alt="Page" />
+          <div class="bbox-overlay" id="bboxOverlay"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="resize-handle" id="resizeHandle" style="display:none"></div>
+
+    <aside class="panel-right hidden" id="panelRight">
+      <div class="result-header">
+        <div class="result-header-row">
+          <span class="result-header-title">OCR Result</span>
+          <span class="result-header-spacer"></span>
+          <span class="result-time" id="resultTime" style="display:none"></span>
+          <div id="resultToolbar" style="display:none">
+            <div class="view-toggle" id="viewToggle">
+              <button type="button" class="view-btn active" data-mode="edit">Edit</button>
+              <button type="button" class="view-btn" data-mode="preview">Preview</button>
+            </div>
+            <button type="button" class="copy-btn" id="reflowBtn">Reflow</button>
+            <button type="button" class="copy-btn" id="reflowAllBtn">Reflow All</button>
+            <button type="button" class="copy-btn" id="copyPageBtn">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="result-body" id="resultBody">
+        <div class="result-placeholder">Select a page to view OCR result</div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="script.js"></script>
+</body>
+</html>
