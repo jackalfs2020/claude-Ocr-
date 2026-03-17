@@ -6,7 +6,7 @@ services:
       - "3000:3000"
     volumes:
       - ./uploads:/app/uploads
-      - ./folio_ocr.db:/app/folio_ocr.db
+      - ./ocr_data.db:/app/ocr_data.db
     env_file:
       - .env
     restart: unless-stopped

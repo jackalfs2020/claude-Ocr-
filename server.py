@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Folio-OCR Server - 智谱 GLM-OCR 云端 API 版
+OCR 工作台 Server - 智谱 GLM-OCR 云端 API 版
 三栏文档 OCR 工作台（无需本地 Ollama/GPU）
 """
 import os
@@ -55,7 +55,7 @@ logger = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger.info(f"=== Server starting (GLM API), log: {LOG_FILE} ===")
 
-app = FastAPI(title="Folio-OCR Service (GLM API)", version="4.0.0")
+app = FastAPI(title="OCR Service (GLM API)", version="4.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,7 +78,7 @@ _LATEX_SIMPLE: list[tuple[str, str]] = sorted(
 _LATEX_FRACTIONS: dict[str, str] = _LATEX_DATA.get("fractions", {})
 _CIRCLED = {str(i): chr(0x2460 + i - 1) for i in range(1, 21)}
 
-DB_PATH = Path(os.environ.get("DB_PATH", Path(__file__).parent / "folio_ocr.db"))
+DB_PATH = Path(os.environ.get("DB_PATH", Path(__file__).parent / "ocr_data.db"))
 
 
 def _init_db():

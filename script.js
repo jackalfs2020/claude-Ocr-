@@ -215,7 +215,7 @@ function resetViewState() {
  previewContainer.classList.remove('show');
  previewImage.src = '';
  bboxOverlay.innerHTML = '';
- resultBody.innerHTML = ' Select a page to view OCR result ';
+ resultBody.innerHTML = '<div class="result-placeholder">Select a page to view OCR result</div>';
  resultTime.style.display = 'none';
  resultToolbar.style.display = 'none';
 }
@@ -361,11 +361,11 @@ function appendPageThumb(page) {
  if (page.ocr_text != null) { sc = 'done'; sl = `Done (${page.ocr_time}s)`; }
 
  div.innerHTML = `
- 
- 
- Page ${page.num} 
- ${sl} 
- 
+ <img src="${page.image_url}" alt="Page ${page.num}" loading="lazy" />
+ <div class="page-thumb-info">
+ <div class="page-thumb-label">Page ${page.num}</div>
+ <div class="page-thumb-status ${sc}">${sl}</div>
+ </div>
  `;
  div.addEventListener('click', () => selectPage(page.num));
  pageList.appendChild(div);
@@ -441,16 +441,16 @@ function saveCurrentEditor() {
 async function runOcrForPage(page) {
  // Ensure models are loaded before OCR
  if (!state.layoutModelLoaded) {
- resultBody.innerHTML = ' Loading model... ';
+ resultBody.innerHTML = '<div class="result-placeholder">Loading model...</div>';
  resultTime.style.display = 'none';
  const ok = await ensureModelsLoaded();
  if (!ok) {
- resultBody.innerHTML = ' Model loading failed ';
+ resultBody.innerHTML = '<div class="result-placeholder">Model loading failed</div>';
  return;
  }
  }
 
- resultBody.innerHTML = ' Recognizing page ' + page.num + '... ';
+ resultBody.innerHTML = '<div class="result-placeholder">Recognizing page ' + page.num + '...</div>';
  resultTime.style.display = 'none';
 
  const thumbStatus = pageList.querySelector(`.page-thumb[data-num="${page.num}"] .page-thumb-status`);
@@ -494,7 +494,7 @@ async function runOcrForPage(page) {
  }
  if (state.activePageNum === page.num) {
  const msg = isTimeout ? 'OCR timed out — retry?' : `OCR failed: ${e.message}`;
- resultBody.innerHTML = ` ${msg} `;
+ resultBody.innerHTML = `<div class="result-placeholder">${msg}</div>`;
  }
  if (isTimeout) showToast('OCR timed out — retry?', 'error');
  }
@@ -614,7 +614,7 @@ function showEditor(text, time, regions) {
 function renderRegionBlocks(regions, searchQuery) {
  return regions.map(r => {
  const rendered = renderPreview(r.text || '', searchQuery);
- return ` ${rendered} `;
+ return `<div class="region-block" data-idx="${r.idx}" onclick="highlightRegion(${r.idx})">${rendered}</div>`;
  }).join('');
 }
 
@@ -683,15 +683,15 @@ window.highlightRegion = highlightRegion;
 
 // --- Render markdown/HTML to preview HTML ---
 function renderPreview(text, searchQuery) {
- if (!text) return ' No text recognized ';
+ if (!text) return '<div class="result-placeholder">No text recognized</div>';
 
  // Split by HTML block elements (tables) to preserve them
  // Process non-HTML parts as simple markdown
- const parts = text.split(/()/gi);
+ const parts = text.split(/(<table[^>]*>[\s\S]*?<\/table>)/gi);
  let html = '';
 
  for (const part of parts) {
- if (part.match(/^ $/i)) {
+ if (part.match(/^<table[\s\S]*<\/table>$/i)) {
  // HTML table — pass through, then highlight text nodes
  html += searchQuery ? highlightHtml(part, searchQuery) : part;
  } else {
@@ -712,15 +712,15 @@ function markdownToHtml(text) {
 
  function flushTable() {
  if (tableRows.length === 0) return;
- html += ' ';
+ html += '<table>';
  for (let i = 0; i < tableRows.length; i++) {
  const cleanCells = tableRows[i].replace(/^\||\|$/g, '').split('|').map(c => c.trim());
  // Skip separator row (---, :--:, etc.)
  if (cleanCells.every(c => /^[-:]+$/.test(c))) continue;
  const tag = i === 0 ? 'th' : 'td';
- html += ' ' + cleanCells.map(c => `<${tag}>${escHtml(c)} `).join('') + ' ';
+ html += '<tr>' + cleanCells.map(c => `<${tag}>${escHtml(c)}</${tag}>`).join('') + '</tr>';
  }
- html += ' ';
+ html += '</table>';
  tableRows = [];
  inTable = false;
  }
@@ -739,19 +739,19 @@ function markdownToHtml(text) {
 
  // Headers
  if (trimmed.startsWith('### ')) {
- html += ` ${escHtml(trimmed.slice(4))} `;
+ html += `<h3>${escHtml(trimmed.slice(4))}</h3>`;
  } else if (trimmed.startsWith('## ')) {
- html += ` ${escHtml(trimmed.slice(3))} `;
+ html += `<h2>${escHtml(trimmed.slice(3))}</h2>`;
  } else if (trimmed.startsWith('# ')) {
- html += ` ${escHtml(trimmed.slice(2))} `;
+ html += `<h1>${escHtml(trimmed.slice(2))}</h1>`;
  } else if (trimmed === '') {
- html += ' ';
+ html += '<br>';
  } else {
  // Inline: bold, italic
  let s = escHtml(trimmed);
- s = s.replace(/\*\*(.+?)\*\*/g, ' $1 ');
- s = s.replace(/\*(.+?)\*/g, ' $1 ');
- html += ` ${s} `;
+ s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+ s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+ html += `<p>${s}</p>`;
  }
  }
  if (inTable) flushTable();
@@ -1090,7 +1090,7 @@ ocrAllBtn.addEventListener('click', async () => {
  }
 
  if (state.activePageNum === page.num) {
- resultBody.innerHTML = ' Recognizing page ' + page.num + '... ';
+ resultBody.innerHTML = '<div class="result-placeholder">Recognizing page ' + page.num + '...</div>';
  resultTime.style.display = 'none';
  }
 
@@ -1145,7 +1145,7 @@ ocrAllBtn.addEventListener('click', async () => {
  }
  if (state.activePageNum === page.num) {
  const msg = isTimeout ? 'OCR timed out' : `OCR failed: ${e.message}`;
- resultBody.innerHTML = ` ${msg} `;
+ resultBody.innerHTML = `<div class="result-placeholder">${msg}</div>`;
  }
  }
  }
@@ -1333,7 +1333,7 @@ function highlightHtml(html, query) {
  for (let i = 0; i < parts.length; i++) {
  // Only process text nodes (not tags)
  if (!parts[i].startsWith('<')) {
- parts[i] = parts[i].replace(re, ' $1 ');
+ parts[i] = parts[i].replace(re, '<mark>$1</mark>');
  }
  }
  return parts.join('');
@@ -1367,14 +1367,14 @@ function renderDocList() {
  : '';
 
  div.innerHTML = `
- 
- ${escHtml(doc.filename)} 
- 
- ${doc.page_count} page${doc.page_count !== 1 ? 's' : ''} 
- ${badgeText ? ` ${badgeText} ` : ''}
- 
- 
- &times; 
+ <div class="doc-item-info">
+ <div class="doc-item-name">${escHtml(doc.filename)}</div>
+ <div class="doc-item-meta">
+ <span>${doc.page_count} page${doc.page_count !== 1 ? 's' : ''}</span>
+ ${badgeText ? `<span class="doc-item-badge">${badgeText}</span>` : ''}
+ </div>
+ </div>
+ <button class="doc-item-delete">&times;</button>
  `;
 
  div.addEventListener('click', (e) => {
@@ -1412,8 +1412,8 @@ function updateDocItemCounts(docId, pageCount, ocrCount) {
  ? `${docEntry.ocr_count}/${docEntry.page_count}`
  : '';
  meta.innerHTML = `
- ${docEntry.page_count} page${docEntry.page_count !== 1 ? 's' : ''} 
- ${badgeText ? ` ${badgeText} ` : ''}
+ <span>${docEntry.page_count} page${docEntry.page_count !== 1 ? 's' : ''}</span>
+ ${badgeText ? `<span class="doc-item-badge">${badgeText}</span>` : ''}
  `;
  }
 }
